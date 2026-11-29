@@ -17,7 +17,7 @@
 
     <properties>
         <skipNativeBuild>false</skipNativeBuild>
-        <graalvm.version>25.5.5.0.3</graalvm.version> <!-- the GraalVM that builds the mobile images -->
+        <graalvm.version>25.6.5.1</graalvm.version> <!-- the GraalVM that builds the mobile images -->
     </properties>
 
     <dependencies>
