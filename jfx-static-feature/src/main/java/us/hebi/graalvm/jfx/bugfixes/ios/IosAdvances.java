@@ -1,4 +1,4 @@
-package us.hebi.graalvm.jfx.bugfixes;
+package us.hebi.graalvm.jfx.bugfixes.ios;
 
 import com.oracle.svm.core.annotate.Alias;
 import com.oracle.svm.core.annotate.Inject;
@@ -17,8 +17,7 @@ import java.util.Arrays;
  * drawn from the CTFont for the actual weight and optical size. macOS only asks CoreText for color glyphs
  * (JDK-8290866), and the hmtx advances also miss the per size tracking that CoreText's advances include.
  * <p>
- * This asks CoreText for every glyph on iOS and caches the advances per font file and size. Kerning is
- * still not applied.
+ * This asks CoreText for every glyph on iOS and caches the advances per font file and size.
  * TODO: delete once PrismFontFile takes variable font advances from the platform upstream
  *
  * @author Florian Enner

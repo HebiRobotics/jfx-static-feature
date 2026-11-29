@@ -1,4 +1,4 @@
-package us.hebi.graalvm.jfx.bugfixes;
+package us.hebi.graalvm.jfx.bugfixes.ios;
 
 import com.oracle.svm.core.annotate.Alias;
 import com.oracle.svm.core.annotate.Substitute;

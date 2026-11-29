@@ -1,7 +1,7 @@
-package us.hebi.graalvm.jfx.bugfixes;
+package us.hebi.graalvm.jfx.bugfixes.ios;
 
 import org.junit.jupiter.api.Test;
-import us.hebi.graalvm.jfx.bugfixes.IosAdvances.AdvanceCache;
+import us.hebi.graalvm.jfx.bugfixes.ios.IosAdvances.AdvanceCache;
 
 import static org.junit.jupiter.api.Assertions.*;
 

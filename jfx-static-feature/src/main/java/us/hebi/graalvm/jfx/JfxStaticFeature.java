@@ -142,7 +142,7 @@ public class JfxStaticFeature implements Feature {
     private Path staticLibraryDirectory;
 
     // Opt-in/out for the Windows GUI subsystem. Unset activates if an Application is reachable
-    private static final String GUI_PROPERTY = "jfx.static.gui";
+    private static final String GUI_PROPERTY = "staticfx.gui";
     private Boolean forceGuiMode;
     private boolean imageContainsApplication = false;
 
@@ -188,8 +188,8 @@ public class JfxStaticFeature implements Feature {
                                   + " on the class path, declare both with the same <javafx.version>");
         }
 
-        // Check the supported gui property. Done here so typos abort early.
-        String gui = System.getProperty(GUI_PROPERTY, "auto");
+        // Check the supported gui property, or its name before 1.2. Done here so typos abort early.
+        String gui = System.getProperty(GUI_PROPERTY, System.getProperty("jfx.static.gui", "auto"));
         forceGuiMode = switch (gui) {
             case "auto" -> null;
             case "true" -> true;

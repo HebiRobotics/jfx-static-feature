@@ -163,11 +163,11 @@ Executables that contain a JavaFX `Application` subclass are automatically built
 
 ```xml
 <buildArgs>
-  <buildArg>-Djfx.static.gui=false</buildArg> <!-- or auto | true -->
+  <buildArg>-Dstaticfx.gui=false</buildArg> <!-- or auto | true -->
 </buildArgs>
 ```
 
-The property has no effect on other platforms or when building shared libraries.
+The property has no effect on other platforms or when building shared libraries, and its older name `jfx.static.gui` still works.
 
 ### Linux
 
@@ -235,13 +235,25 @@ Several parts make assumptions that don't hold under native-image and have to be
 | MacMedia | macOS | AVFoundation rejects the `resource:` URIs of media files inside the image                                                                                                                   |
 | CompilerWorkarounds | macOS | GraalVM 25.0.4 fails to outline `MacVariant.toString`                                                                                                                                       |
 | bugfixes/CacheFilterScale | all | `CacheHint.SCALE` renders the cache with the X scale on both axes, so a cached node under a non-uniform scale is drawn at the wrong height. Not a native-image problem, so JVM runs keep the bug |
-| bugfixes/IosFonts | iOS | bold System text renders regular: the font file cache is keyed by file name and all weights share one variable font file (JDK-8246104 added the font name to the key on macOS only) |
-| bugfixes/IosFontWeights | iOS | System text styled 500, 600 or 800/900 renders regular or semibold: the font loader reduces the weight to a bold flag. 600 now gets the emphasized font (SF Semibold, iOS's bold trait) like 700, 500 and 800/900 get SF Medium and SF Bold through CoreText's weight trait |
-| bugfixes/IosAdvances | iOS | text is narrower than native and semibold is spaced like regular: advances come from the variable font file's default instance, so CoreText now provides them for every glyph. Kerning is still not applied |
+| bugfixes/CacheFilterCulling | all | a full rebuild of a node cache draws every descendant, also those outside the cache image, so a cached `ScrollPane` viewport drew the whole page on every change inside |
+| bugfixes/ClipCulling | all | a fully dirty frame draws every node, also those far outside the clip, so a scrolling viewport drew all rows of the page on every frame |
+| bugfixes/RegionEdgeRadii | all | a background fill whose corners are not all equal is rasterized as a path on every frame (JDK-8090743). Fills whose radii pair up per edge are now drawn as overlapping bands |
+| bugfixes/RegionShapeScale | all | a region with an `-fx-shape` (a check box's tick, a combo box's arrow) skips the image cache under any scale, so on a HiDPI screen it is rasterized on every frame |
+| bugfixes/SubScenePixelScale | all | a `SubScene` drawn into an offscreen image on a HiDPI screen, e.g., while it fades in, lights its 3D content from the wrong place |
+| bugfixes/ImageIoFallback | Android, iOS | the fallback to an ImageIO based image loader keeps all of ImageIO and AWT in the image, although there is no functional `java.desktop` on devices |
+| bugfixes/ios/IosFonts | iOS | bold System text renders regular: the font file cache is keyed by file name and all weights share one variable font file (JDK-8246104 added the font name to the key on macOS only) |
+| bugfixes/ios/IosFontWeights | iOS | System text styled 500, 600 or 800/900 renders regular or semibold: the font loader reduces the weight to a bold flag. 600 now gets the emphasized font (SF Semibold, iOS's bold trait) like 700, 500 and 800/900 get SF Medium and SF Bold through CoreText's weight trait |
+| bugfixes/ios/IosAdvances | iOS | text is narrower than native and semibold is spaced like regular: advances come from the variable font file's default instance, so CoreText now provides them for every glyph |
+| bugfixes/ios/IosKerning | iOS | text is not kerned: no font requests kerning, so Latin text skips CoreText's line layout |
+| bugfixes/ios/IosFontSlots | iOS | bold System text is drawn semibold, and CJK, bold Thai and emoji sequences draw as Latin or black letters: runs are matched to fonts by display name, and CoreText's fallback fonts are named after variable font instances that the font factory does not find |
+| bugfixes/ios/IosGlyphBounds | iOS | semibold and bold System text loses the right-most pixel column of its glyphs: the glyph box comes from the variable font's regular instance |
+| bugfixes/ios/EmojiSequenceLayout, IosGlyphLayout, IosShapedLayout | iOS | emoji sequences (a family, a skin tone, a flag, a keycap) draw as their parts, because no shaper sees a sequence. Text is now laid out through `EmojiSequenceLayout`, so CoreText gets each sequence as a run of its own |
 | stubs/Delete\*Natives | all | classes whose natives only another platform's library implements are deleted, so bad cross-OS metadata fails with a named error instead of unresolved symbols                               |
 | -force_load libglass.a | macOS | Objective-C categories get dropped from static links                                                                                                                                        |
 | g_thread_init=0 defsym | Linux | glassgtk3 references a symbol that glib removed in 2.32; the zero stub satisfies the linker but crashes if a code path ever calls it                                                        |
 | libjvm shim / $ORIGIN rpath | Linux, macOS | `libjfxwebkit` links against a `libjvm` that does not exist in a native image                                                                                                               |
+
+`-Dstaticfx.renderCallback=<class>` reports Prism's slow paths per node, e.g., software masks, offscreen images and cache rebuilds, to a class of your own. The callback is experimental and follows the Prism internals of JavaFX 27, so its methods may change with any JavaFX release. A class that lacks one of the methods or a name that does not resolve fails the build. The class must declare these static methods itself, inherited ones are not found: `isEnabled()`, which returns false and is substituted to return true, `enter(NGNode)`, `exit()`, `mask(boolean stroke, boolean dashed, int w, int h)`, `offscreen(int w, int h)`, `nodeOffscreen(int w, int h)` and `cacheRebuild(NGNode, boolean full, int w, int h)`. They all run on the render thread, `enter` and `exit` are balanced, and each `nodeOffscreen` is followed by an `offscreen` for the same image.
 
 ## License
 
