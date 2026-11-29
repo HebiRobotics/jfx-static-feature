@@ -97,17 +97,14 @@ public class JdkMobileFeature implements Feature {
         Path capDirectory = capDirectory();
         copyResources(targets().get(0), "cap", capDirectory);
 
-        // When native-image links, its NativeLibraries constructor looks for the JDK archives in -H:CLibraryPath
+        // When native-image links, its NativeLibraries constructor looks for the JDK archives in -H:CLibraryPath.
+        // 25.6 also reads the built-in JDK natives from their .symbols manifests when the host app links
         Path libraryDirectory = linkDirectory();
-        if (relocatableOnly()) {
-            createDirectories(libraryDirectory);
-        } else {
-            if (!cLibraryPath().contains(libraryDirectory)) {
-                throw UserError.abort("jdk-mobile-libs unpacks the archives to " + libraryDirectory
-                                      + ", pass -H:CLibraryPath=" + libraryDirectory + " next to -H:CAPCacheDir");
-            }
-            copyResources(linkTarget(), "lib", libraryDirectory);
+        if (!relocatableOnly() && !cLibraryPath().contains(libraryDirectory)) {
+            throw UserError.abort("jdk-mobile-libs unpacks the archives to " + libraryDirectory
+                                  + ", pass -H:CLibraryPath=" + libraryDirectory + " next to -H:CAPCacheDir");
         }
+        copyResources(relocatableOnly() ? targets().get(0) : linkTarget(), "lib", libraryDirectory);
     }
 
     @Override
@@ -271,14 +268,6 @@ public class JdkMobileFeature implements Feature {
             return List.of("ios-arm64", "ios-arm64-simulator");
         }
         return List.of();
-    }
-
-    private static void createDirectories(Path directory) {
-        try {
-            Files.createDirectories(directory);
-        } catch (IOException ioe) {
-            throw new UncheckedIOException("Could not create " + directory, ioe);
-        }
     }
 
     // Copies the files that <dir>.list names

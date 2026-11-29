@@ -230,6 +230,7 @@ public class JfxStaticFeature implements Feature {
             staticLibraryDirectory = extractStaticLibraries(nativeLibraries.tempDirectory);
             nativeLibraries.getLibraryPaths().add(staticLibraryDirectory.toString());
             invoke(addBuiltinNatives, nativeLibrarySupport, jniSymbols(staticLibraryDirectory));
+            writeEmptyManifests(staticLibraryDirectory, bundledLibraries());
             return;
         }
 
@@ -408,6 +409,18 @@ public class JfxStaticFeature implements Feature {
             throw new UncheckedIOException("Could not extract the static JavaFX libraries", ioe);
         }
         return directory;
+    }
+
+    // The JDK's System.loadLibrary("freetype") makes 25.6 read the symbol manifest of the archive by that name
+    private static void writeEmptyManifests(Path directory, List<String> libraries) {
+        for (String library : libraries) {
+            Path manifest = directory.resolve(staticLibraryFileName(library) + ".symbols");
+            try {
+                Files.write(manifest, new byte[0]);
+            } catch (IOException ioe) {
+                throw new UncheckedIOException("Could not write " + manifest, ioe);
+            }
+        }
     }
 
     private static String libsResource(String library) {

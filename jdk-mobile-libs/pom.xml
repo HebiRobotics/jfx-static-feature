@@ -132,7 +132,7 @@
                                 <macrodef name="unpack-target">
                                     <attribute name="target"/>
                                     <sequential>
-                                        <unpack-dir target="@{target}" dir="lib" includes="*.a"/>
+                                        <unpack-dir target="@{target}" dir="lib" includes="*.a*"/>
                                         <unpack-dir target="@{target}" dir="cap" includes="*.cap"/>
                                     </sequential>
                                 </macrodef>
