@@ -9,6 +9,7 @@ import com.oracle.svm.hosted.c.NativeLibraries;
 import org.graalvm.nativeimage.Platform;
 import org.graalvm.nativeimage.hosted.Feature;
 import org.graalvm.nativeimage.hosted.RuntimeReflection;
+import us.hebi.graalvm.reachability.annotations.Reachable;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -32,6 +33,8 @@ import java.util.Properties;
  * @author Florian Enner
  * @since 25 Aug 2026
  */
+// TODO: remove once the static SDK carries ennerf/jfx f5c392b4ed (mac/GlassAccessible.m looks up Enum.toString)
+@Reachable(conditionName = "com.sun.glass.ui.mac.MacAccessible", jniAccessible = true, classes = Enum.class)
 public class JfxStaticFeature implements Feature {
 
     // JNI prefixes that resolve into the static libraries, GraalVM 25.5 and older

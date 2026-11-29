@@ -18,8 +18,9 @@ import javafx.stage.Stage;
  * control with its stylesheets, latin and arabic text and an FXML root, {@code 3d} the prism 3d path,
  * {@code titlebar} a preview extended window with a custom title bar, {@code alert} and {@code popup} the dialog and popup windows
  * with the labels the controls resource bundle carries, {@code robot} a window read back off the screen,
- * {@code richtext} the incubator rich text controls including an RTF import and an embedded image, and
- * {@code mediaquery} the CSS media queries and conditional imports. A stage whose conditional
+ * {@code richtext} the incubator rich text controls including an RTF import and an embedded image,
+ * {@code mediaquery} the CSS media queries and conditional imports, and {@code accessible} the macOS accessibility
+ * peer. A stage whose conditional
  * feature is missing is skipped rather than failed.
  * The pipeline defaults to sw and follows a {@code -Dprism.order=d3d} (es2, mtl) argument, which a
  * native image accepts on the command line, so the same binary checks the GPU path, and
@@ -34,7 +35,7 @@ public class RenderCheck {
 
     private static final List<Scenario> scenarios = List.of(
             new Scene2d(), new Scene3d(), new TitleBar(), new AlertDialog(), new PopupMenu(),
-            new RobotCapture(), new RichText(), new MediaQuery());
+            new RobotCapture(), new RichText(), new MediaQuery(), new Accessibility());
 
     private static final Map<String, WritableImage> snapshots = new LinkedHashMap<>();
     private static final Map<String, String> skipped = new LinkedHashMap<>();
