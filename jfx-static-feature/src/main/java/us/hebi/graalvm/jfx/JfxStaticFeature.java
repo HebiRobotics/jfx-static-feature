@@ -14,12 +14,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Properties;
 
@@ -32,7 +34,7 @@ import java.util.Properties;
  */
 public class JfxStaticFeature implements Feature {
 
-    // JNI prefixes that resolve into the static libraries
+    // JNI prefixes that resolve into the static libraries, GraalVM 25.5 and older
     private static final List<String> BUILTIN_PREFIXES = List.of(
             "com_sun_glass",
             "com_sun_javafx",
@@ -136,7 +138,7 @@ public class JfxStaticFeature implements Feature {
     // The iOS archives for devices or the simulator, decided once by the C compiler
     private static Boolean iosSimulator;
 
-    // Where beforeAnalysis unpacked the archives, needed again for the macOS -force_load
+    // Where the archives were unpacked, needed again for the macOS -force_load
     private Path staticLibraryDirectory;
 
     // Opt-in/out for the Windows GUI subsystem. Unset activates if an Application is reachable
@@ -220,6 +222,17 @@ public class JfxStaticFeature implements Feature {
     @Override
     public void duringSetup(DuringSetupAccess access) {
         PlatformNativeLibrarySupport nativeLibrarySupport = PlatformNativeLibrarySupport.singleton();
+
+        // GraalVM 25.6 links exact JNI symbols and collects the archives on the library path right after duringSetup
+        Method addBuiltinNatives = findMethod(nativeLibrarySupport.getClass(), "addBuiltinNatives", Collection.class);
+        if (addBuiltinNatives != null) {
+            NativeLibraries nativeLibraries = NativeLibraries.singleton();
+            staticLibraryDirectory = extractStaticLibraries(nativeLibraries.tempDirectory);
+            nativeLibraries.getLibraryPaths().add(staticLibraryDirectory.toString());
+            invoke(addBuiltinNatives, nativeLibrarySupport, jniSymbols(staticLibraryDirectory));
+            return;
+        }
+
         Method addBuiltinPrefix = builtinPrefixMethod();
         for (String prefix : BUILTIN_PREFIXES) {
             // iOS has no decora_sse, the SSE peers stay regular JNI and PSWRenderer falls back to Java
@@ -246,22 +259,76 @@ public class JfxStaticFeature implements Feature {
         throw UserError.abort("This GraalVM has no PlatformNativeLibrarySupport method to register a builtin JNI prefix with");
     }
 
+    // The JNI entry points of the extracted archives, without the leading underscore of Mach-O
+    private static List<String> jniSymbols(Path directory) {
+        String prefix = Platform.includedIn(Platform.DARWIN.class) ? "_Java_" : "Java_";
+        List<String> symbols = new ArrayList<>();
+        for (String library : staticLibraries()) {
+            for (String symbol : ArchiveSymbols.read(directory.resolve(staticLibraryFileName(library)))) {
+                if (symbol.startsWith(prefix)) {
+                    symbols.add(symbol.substring(prefix.length() - "Java_".length()));
+                }
+            }
+        }
+        return symbols;
+    }
+
+    private static Method libraryMethod(Class<?> varargs, String... names) {
+        Class<?>[] parameters = varargs == null ? new Class<?>[]{String.class} : new Class<?>[]{String.class, varargs};
+        for (String name : names) {
+            Method method = findMethod(NativeLibraries.class, name, parameters);
+            if (method != null) {
+                return method;
+            }
+        }
+        throw UserError.abort("This GraalVM has no NativeLibraries method " + String.join(" or ", names));
+    }
+
+    private static Method findMethod(Class<?> type, String name, Class<?>... parameters) {
+        try {
+            return type.getMethod(name, parameters);
+        } catch (NoSuchMethodException nsme) {
+            return null;
+        }
+    }
+
+    private static void invoke(Method method, Object target, Object... args) {
+        try {
+            method.invoke(target, args);
+        } catch (InvocationTargetException ite) {
+            if (ite.getCause() instanceof RuntimeException re) {
+                throw re;
+            } else if (ite.getCause() instanceof Error error) {
+                throw error;
+            }
+            throw new IllegalStateException("Could not call " + method.getName(), ite.getCause());
+        } catch (ReflectiveOperationException roe) {
+            throw new IllegalStateException("Could not call " + method.getName(), roe);
+        }
+    }
+
     @Override
     public void beforeAnalysis(BeforeAnalysisAccess access) {
         FeatureImpl.BeforeAnalysisAccessImpl accessImpl = (FeatureImpl.BeforeAnalysisAccessImpl) access;
 
         NativeLibraries nativeLibraries = accessImpl.getNativeLibraries();
-        staticLibraryDirectory = extractStaticLibraries(nativeLibraries.tempDirectory);
-        nativeLibraries.getLibraryPaths().add(staticLibraryDirectory.toString());
+        if (staticLibraryDirectory == null) {
+            staticLibraryDirectory = extractStaticLibraries(nativeLibraries.tempDirectory);
+            nativeLibraries.getLibraryPaths().add(staticLibraryDirectory.toString());
+        }
 
+        // GraalVM 25.6 renamed addStaticNonJniLibrary and addDynamicNonJniLibrary and dropped addStaticJniLibrary
+        Method addStaticJni = libraryMethod(String[].class, "addStaticLibrary", "addStaticJniLibrary");
+        Method addStatic = libraryMethod(String[].class, "addStaticLibrary", "addStaticNonJniLibrary");
+        Method addDynamic = libraryMethod(null, "addDynamicLibrary", "addDynamicNonJniLibrary");
         for (String library : staticLibraries()) {
-            nativeLibraries.addStaticJniLibrary(library);
+            invoke(addStaticJni, nativeLibraries, library, new String[0]);
         }
         for (String library : bundledLibraries()) {
-            nativeLibraries.addStaticNonJniLibrary(library);
+            invoke(addStatic, nativeLibraries, library, new String[0]);
         }
         for (String library : systemLibraries()) {
-            nativeLibraries.addDynamicNonJniLibrary(library);
+            invoke(addDynamic, nativeLibraries, library);
         }
 
         // Application.launch() needs the subclass by name and its no-arg constructor, which the built-in
