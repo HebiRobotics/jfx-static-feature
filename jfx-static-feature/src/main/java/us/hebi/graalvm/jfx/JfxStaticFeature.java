@@ -113,7 +113,7 @@ public class JfxStaticFeature implements Feature {
     private static final List<String> LINUX_SYSTEM_LIBRARIES = List.of(
             "gtk-3", "gdk-3", "gdk_pixbuf-2.0", "glib-2.0", "gobject-2.0", "gio-2.0", "gthread-2.0", "cairo",
             "pangoft2-1.0", "pango-1.0", "freetype",
-            "X11", "Xtst", "Xxf86vm", "GL",
+            "X11", "Xtst", "GL",
             "stdc++", "m");
 
     private static final List<String> ANDROID_SYSTEM_LIBRARIES = List.of("EGL", "GLESv2", "android", "log", "m");
