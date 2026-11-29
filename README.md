@@ -243,6 +243,8 @@ Several parts make assumptions that don't hold under native-image and have to be
 | g_thread_init=0 defsym | Linux | glassgtk3 references a symbol that glib removed in 2.32; the zero stub satisfies the linker but crashes if a code path ever calls it                                                        |
 | libjvm shim / $ORIGIN rpath | Linux, macOS | `libjfxwebkit` links against a `libjvm` that does not exist in a native image                                                                                                               |
 
+`-Dstaticfx.renderCallback=<class>` reports Prism's slow paths per node, e.g., software masks, offscreen images and cache rebuilds, to a class of your own. The callback is experimental and follows the Prism internals of JavaFX 27, so its methods may change with any JavaFX release. A class that lacks one of the methods or a name that does not resolve fails the build. The class must declare these static methods itself, inherited ones are not found: `isEnabled()`, which returns false and is substituted to return true, `enter(NGNode)`, `exit()`, `mask(boolean stroke, boolean dashed, int w, int h)`, `offscreen(int w, int h)`, `nodeOffscreen(int w, int h)` and `cacheRebuild(NGNode, boolean full, int w, int h)`. They all run on the render thread, `enter` and `exit` are balanced, and each `nodeOffscreen` is followed by an `offscreen` for the same image.
+
 ## License
 
 Both artifacts are licensed under the GNU General Public License v2 with the Classpath Exception. The static archives are OpenJFX build output, so we match their license. The corresponding license and legal notices are inside the jar.
