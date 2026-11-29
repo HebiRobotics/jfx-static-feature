@@ -7,7 +7,7 @@
     <!-- Versioned by the Oracle GraalVM release whose JDK and C libraries it carries -->
     <groupId>us.hebi.graalvm</groupId>
     <artifactId>jdk-mobile-libs</artifactId>
-    <version>25.5.5.0.3</version>
+    <version>25.6.5.1</version>
 
     <name>jdk-mobile-libs</name>
     <description>Static JDK and GraalVM C libraries and CAP caches for Android and iOS native images of one GraalVM release</description>
@@ -52,8 +52,8 @@
         <!-- Maven Central has no svm for the 25.5 line, 25.0.5 is the newest -->
         <svm.version>25.0.5</svm.version>
         <!-- The combined libraries of the labs-openjdk build, published as the release <graalvm.release>-<mobile.commit> -->
-        <graalvm.release>25.5.5.0.3</graalvm.release>
-        <mobile.commit>7aa4d7554f</mobile.commit>
+        <graalvm.release>25.6.5.1</graalvm.release>
+        <mobile.commit>660789e2d1</mobile.commit>
         <mobile.zip>${project.basedir}/graalvm-${graalvm.release}-${mobile.commit}-static.zip</mobile.zip>
         <mobile.url>https://github.com/ennerf/labs-openjdk/releases/download/${graalvm.release}-${mobile.commit}/graalvm-${graalvm.release}-${mobile.commit}-static.zip</mobile.url>
         <mobile.reference.target>android-aarch64</mobile.reference.target> <!-- source for legal texts -->
@@ -132,7 +132,7 @@
                                 <macrodef name="unpack-target">
                                     <attribute name="target"/>
                                     <sequential>
-                                        <unpack-dir target="@{target}" dir="lib" includes="*.a"/>
+                                        <unpack-dir target="@{target}" dir="lib" includes="*.a*"/>
                                         <unpack-dir target="@{target}" dir="cap" includes="*.cap"/>
                                     </sequential>
                                 </macrodef>
