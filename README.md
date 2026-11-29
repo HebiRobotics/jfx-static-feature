@@ -80,7 +80,7 @@ The build machine also needs to fulfill the GraalVM prerequisites like a working
 ```bash
 # build time (Debian/Ubuntu)
 sudo apt update
-sudo apt install build-essential zlib1g-dev libgtk-3-dev libxtst-dev libxxf86vm-dev libgl1-mesa-dev
+sudo apt install build-essential zlib1g-dev libgtk-3-dev libxtst-dev libgl1-mesa-dev
 ```
 
 ### Versions
@@ -175,7 +175,7 @@ JavaFX requires the standard GTK stack that is generally available on all GUI ta
 
 ```bash
 # run time (Debian/Ubuntu)
-apt-get install -y libgtk-3-0 libxtst6 libxxf86vm1 libgl1
+apt-get install -y libgtk-3-0 libxtst6 libgl1
 ```
 
 Note that it does not require a display server. The Headless glass platform with the software pipeline (`-Dglass.platform=Headless -Dprism.order=sw`) can be used to, e.g., generate images over SSH.
@@ -184,7 +184,7 @@ Building the image additionally needs the development packages of the same stack
 
 ```bash
 # build time (Debian/Ubuntu)
-apt-get install -y libgtk-3-dev libxtst-dev libxxf86vm-dev libgl1-mesa-dev
+apt-get install -y libgtk-3-dev libxtst-dev libgl1-mesa-dev
 ```
 
 ### macOS
