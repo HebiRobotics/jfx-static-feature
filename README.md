@@ -163,11 +163,11 @@ Executables that contain a JavaFX `Application` subclass are automatically built
 
 ```xml
 <buildArgs>
-  <buildArg>-Djfx.static.gui=false</buildArg> <!-- or auto | true -->
+  <buildArg>-Dstaticfx.gui=false</buildArg> <!-- or auto | true -->
 </buildArgs>
 ```
 
-The property has no effect on other platforms or when building shared libraries.
+The property has no effect on other platforms or when building shared libraries, and its older name `jfx.static.gui` still works.
 
 ### Linux
 
