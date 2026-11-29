@@ -1,4 +1,4 @@
-package us.hebi.graalvm.jfx.bugfixes;
+package us.hebi.graalvm.jfx.bugfixes.ios;
 
 import javafx.scene.text.FontWeight;
 import org.junit.jupiter.api.Test;
@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static us.hebi.graalvm.jfx.bugfixes.IosFontWeights.*;
+import static us.hebi.graalvm.jfx.bugfixes.ios.IosFontWeights.*;
 
 /**
  * @author Florian Enner
