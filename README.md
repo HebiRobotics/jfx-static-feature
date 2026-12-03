@@ -94,8 +94,8 @@ It is likely that the feature will work across different GraalVM and JavaFX vers
 
 | jfx-static/mobile-libs | jfx-static-feature | Oracle GraalVM (jdk-mobile-libs) | Notes                                  |
 |------------------------|--------------------|----------------------------------|----------------------------------------|
-| 27.0.1                 | 1.2                | 25.6  (25.6.5.1)                 | needs feature 1.2                      |
-| 27.0.1                 | 1.1.1              | 25.5  (25.5.5.0.3)               | Android needs API 28                   |
+| 27.0.1-1               | 1.2                | 25.6  (25.6.5.1)                 | GraalVM update, removed AWT inclusion  |
+| 27.0.1                 | 1.1.1              | 25.5  (25.5.5.0.3)               | GraalVM update, Android API 26 -> 28+  |
 | 27.0.1                 | 1.1.1              | 25.4  (25.4.4.1.1)               |                                        |
 | 27-2                   | 1.1.1              | 25.4  (25.4.4.1.1)               | added Android and iOS                  |
 | 27-1                   | 1.0                | 25.4                             | passes `--exact-reachability-metadata` |
