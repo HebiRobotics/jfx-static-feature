@@ -11,7 +11,7 @@
 
     <name>jfx-mobile-libs</name>
     <description>Static JavaFX libraries and reachability metadata of one JavaFX release for Android and iOS, plus the javafx.graphics classes missing from the desktop jars</description>
-    <url>https://github.com/HebiRobotics/jfx-static-feature</url>
+    <url>https://github.com/HebiRobotics/staticfx</url>
     <inceptionYear>2026</inceptionYear>
 
     <organization>
@@ -20,9 +20,9 @@
     </organization>
 
     <scm>
-        <url>https://github.com/HebiRobotics/jfx-static-feature</url>
-        <connection>scm:git:git://github.com/HebiRobotics/jfx-static-feature.git</connection>
-        <developerConnection>scm:git:git@github.com:HebiRobotics/jfx-static-feature.git</developerConnection>
+        <url>https://github.com/HebiRobotics/staticfx</url>
+        <connection>scm:git:git://github.com/HebiRobotics/staticfx.git</connection>
+        <developerConnection>scm:git:git@github.com:HebiRobotics/staticfx.git</developerConnection>
         <tag>HEAD</tag>
     </scm>
 
