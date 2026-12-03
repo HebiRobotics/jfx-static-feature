@@ -73,6 +73,9 @@
                             <buildArgs combine.children="append">
                                 <buildArg>-H:+UnlockExperimentalVMOptions</buildArg>
                                 <buildArg>-Dsvm.platform=org.graalvm.nativeimage.Platform$ANDROID_AARCH64</buildArg>
+                                <!-- Nothing on mobile needs AWT, a new path into it fails the build -->
+                                <buildArg>-H:AbortOnTypeReachable=java.awt.*</buildArg>
+                                <buildArg>-H:AbortOnTypeReachable=sun.awt.*</buildArg>
                                 <buildArg>-H:CCompilerPath=${android.clang}</buildArg>
                                 <!-- FFM stubs follow the builder's calling convention, the JDK reads it before any feature runs -->
                                 <buildArg>-J-Djdk.internal.foreign.CABI=LINUX_AARCH_64</buildArg>
@@ -132,6 +135,8 @@
                             <buildArgs combine.children="append">
                                 <buildArg>-H:+UnlockExperimentalVMOptions</buildArg>
                                 <buildArg>-Dsvm.platform=org.graalvm.nativeimage.Platform$IOS_AARCH64</buildArg>
+                                <buildArg>-H:AbortOnTypeReachable=java.awt.*</buildArg>
+                                <buildArg>-H:AbortOnTypeReachable=sun.awt.*</buildArg>
                                 <!-- iOS grants less address space than the default isolate reserves -->
                                 <buildArg>-R:ReservedAddressSpaceSize=2g</buildArg>
                                 <buildArg>-H:CAPCacheDir=${project.build.directory}/jdk-mobile-libs/cap</buildArg>
@@ -165,6 +170,8 @@
                             <buildArgs combine.children="append">
                                 <buildArg>-H:+UnlockExperimentalVMOptions</buildArg>
                                 <buildArg>-Dsvm.platform=org.graalvm.nativeimage.Platform$IOS_AARCH64</buildArg>
+                                <buildArg>-H:AbortOnTypeReachable=java.awt.*</buildArg>
+                                <buildArg>-H:AbortOnTypeReachable=sun.awt.*</buildArg>
                                 <buildArg>-H:CCompilerOption=--target=arm64-apple-ios15.0-simulator</buildArg>
                                 <buildArg>-H:CAPCacheDir=${project.build.directory}/jdk-mobile-libs/cap</buildArg>
                                 <buildArg>-H:CLibraryPath=${project.build.directory}/jdk-mobile-libs/lib</buildArg>

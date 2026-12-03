@@ -10,6 +10,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
 import javafx.animation.PauseTransition;
+import javafx.application.ConditionalFeature;
 import javafx.application.Platform;
 import javafx.embed.swing.SwingNode;
 import javafx.scene.Group;
@@ -194,6 +195,12 @@ import us.hebi.graalvm.reachability.annotations.Reachable;
         "javax.swing.plaf.metal.MetalRootPaneUI",
         "sun.java2d.marlin.DMarlinRenderingEngine",
 })
+// PlatformImpl.isSupported probes them by name, the jfx metadata leaves them out since JComponent pulls AWT into every image
+@Reachable(classNames = {
+        "javafx.embed.swing.JFXPanel",
+        "javafx.embed.swt.FXCanvas",
+        "javax.swing.JComponent",
+})
 // Windows
 @Reachable(classNames = {
         "sun.awt.Symbol",
@@ -220,6 +227,10 @@ public class SwingCheck {
     private static final javafx.scene.paint.Color EXPECT = javafx.scene.paint.Color.web("#f5a623");
 
     static void run() throws Exception {
+        if (!Platform.isSupported(ConditionalFeature.SWING) || Platform.isSupported(ConditionalFeature.SWT)) {
+            fail("isSupported is " + Platform.isSupported(ConditionalFeature.SWING) + " for SWING and "
+                    + Platform.isSupported(ConditionalFeature.SWT) + " for SWT");
+        }
         CountDownLatch done = new CountDownLatch(1);
         AtomicReference<String> failure = new AtomicReference<>();
         AtomicReference<WritableImage> shot = new AtomicReference<>();
